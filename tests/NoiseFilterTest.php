@@ -61,6 +61,14 @@ test('suppresses events that match a simple pattern', function (): void {
     expect((new NoiseFilter)($event))->toBeNull();
 });
 
+test('suppresses the Filament page.component not-found noise', function (): void {
+    TestConfig::set('sentry-filter.bot_patterns', ['Unable to find component: [page.component]']);
+
+    $event = makeEvent('Livewire\\ComponentNotFoundException', 'Unable to find component: [page.component]');
+
+    expect((new NoiseFilter)($event))->toBeNull();
+});
+
 test('suppresses events that match a stack pattern when both value and frame match', function (): void {
     TestConfig::set('sentry-filter.stack_patterns', [
         [

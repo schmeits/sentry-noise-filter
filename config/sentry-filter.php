@@ -33,6 +33,9 @@ return [
         'Filament\\Notifications\\Collection::fromLivewire',
         'Cannot assign array to property Filament\\Notifications\\Livewire\\Notifications',
         'Cannot assign array to property Filament\\Pages\\BasePage',
+        // Filament/Livewire-bug: bots en stale tabs vragen een niet-bestaande page-component op.
+        // Upstream gefixt in nieuwere Filament; tot dan is dit pure ruis.
+        'Unable to find component: [page.component]',
     ],
 
     /*
