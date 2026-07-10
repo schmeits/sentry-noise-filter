@@ -36,6 +36,15 @@ return [
         // Filament/Livewire-bug: bots en stale tabs vragen een niet-bestaande page-component op.
         // Upstream gefixt in nieuwere Filament; tot dan is dit pure ruis.
         'Unable to find component: [page.component]',
+        // Livewire 3 gooit een MethodNotFoundException wanneer bots (of stale tabs
+        // met oude JS) Livewire 2 API-methods proberen aan te roepen op
+        // /livewire/update. `emit` en `dispatchBrowserEvent` bestaan niet meer in
+        // v3; geen enkele legitieme frontend raakt ze nog. Pure bot-ruis.
+        'Public method [emit] not found',
+        'Public method [dispatchBrowserEvent] not found',
+        // Bots dispatchen een niet-bestaand `system` event; Livewire gooit dan
+        // EventHandlerDoesNotExist ("Handler for event system does not exist").
+        'Handler for event system does not exist',
     ],
 
     /*
