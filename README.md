@@ -6,7 +6,7 @@ A drop-in package that sets up [Sentry](https://sentry.io/) / [GlitchTip](https:
 
 Laravel apps using Livewire and Filament get bombarded with errors that aren't real bugs:
 
-- **Bot spam** — Bots hitting `/livewire/update` with invalid payloads, causing `CannotUpdateLockedPropertyException`, Filament notification TypeErrors, and `RootTagMissingFromViewException`
+- **Bot spam** — Bots hitting `/livewire/update` with invalid payloads, causing `CannotUpdateLockedPropertyException`, Filament notification TypeErrors, `RootTagMissingFromViewException`, and probes for removed Livewire 2 API methods (`emit`, `dispatchBrowserEvent`)
 - **Transient infra errors** — `Connection refused`, `MySQL server has gone away`, `Redis server went away` during server updates and restarts
 - **Dev leaks** — `Vite manifest not found` and dev-only command errors accidentally sent from local environments
 
@@ -70,6 +70,11 @@ return [
     'bot_patterns' => [
         'CannotUpdateLockedPropertyException',
         'RootTagMissingFromViewException',
+        // Bots calling removed Livewire 2 API methods (emit / dispatchBrowserEvent)
+        // and dispatching a bogus `system` event against /livewire/update:
+        'Public method [emit] not found',
+        'Public method [dispatchBrowserEvent] not found',
+        'Handler for event system does not exist',
         // ...
     ],
 

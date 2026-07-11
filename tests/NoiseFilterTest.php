@@ -69,6 +69,53 @@ test('suppresses the Filament page.component not-found noise', function (): void
     expect((new NoiseFilter)($event))->toBeNull();
 });
 
+test('suppresses the Livewire 2 emit() bot probe', function (): void {
+    TestConfig::set('sentry-filter.bot_patterns', ['Public method [emit] not found']);
+
+    $event = makeEvent(
+        'Livewire\\Exceptions\\MethodNotFoundException',
+        'Unable to call component method. Public method [emit] not found on component: [some-component]',
+    );
+
+    expect((new NoiseFilter)($event))->toBeNull();
+});
+
+test('suppresses the Livewire 2 dispatchBrowserEvent() bot probe', function (): void {
+    TestConfig::set('sentry-filter.bot_patterns', ['Public method [dispatchBrowserEvent] not found']);
+
+    $event = makeEvent(
+        'Livewire\\Exceptions\\MethodNotFoundException',
+        'Unable to call component method. Public method [dispatchBrowserEvent] not found on component: [some-component]',
+    );
+
+    expect((new NoiseFilter)($event))->toBeNull();
+});
+
+test('suppresses the bot-dispatched system event handler probe', function (): void {
+    TestConfig::set('sentry-filter.bot_patterns', ['Handler for event system does not exist']);
+
+    $event = makeEvent(
+        'Livewire\\Exceptions\\EventHandlerDoesNotExist',
+        'Handler for event system does not exist',
+    );
+
+    expect((new NoiseFilter)($event))->toBeNull();
+});
+
+test('still surfaces a MethodNotFoundException for a real application method', function (): void {
+    TestConfig::set('sentry-filter.bot_patterns', [
+        'Public method [emit] not found',
+        'Public method [dispatchBrowserEvent] not found',
+    ]);
+
+    $event = makeEvent(
+        'Livewire\\Exceptions\\MethodNotFoundException',
+        'Unable to call component method. Public method [saveReservation] not found on component: [checkout]',
+    );
+
+    expect((new NoiseFilter)($event))->toBe($event);
+});
+
 test('suppresses events that match a stack pattern when both value and frame match', function (): void {
     TestConfig::set('sentry-filter.stack_patterns', [
         [
