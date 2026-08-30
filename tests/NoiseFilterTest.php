@@ -116,6 +116,48 @@ test('still surfaces a MethodNotFoundException for a real application method', f
     expect((new NoiseFilter)($event))->toBe($event);
 });
 
+test('suppresses the livewire file upload scan', function (): void {
+    // Echte scan van 2026-08-30 op een publieke Livewire-pagina: twee
+    // woordenlijsten met property- en methodenamen afgelopen op zoek naar een
+    // ongeauthenticeerde bestandsupload. Dit zijn de drie boodschappen die
+    // nooit uit eigen code kunnen komen.
+    TestConfig::set('sentry-filter.bot_patterns', [
+        'MissingFileUploadsTraitException',
+        'TemporaryUploadedFile as array',
+        'CarbonSynth.php',
+    ]);
+
+    $missingTrait = makeEvent(
+        'Livewire\\Features\\SupportFileUploads\\MissingFileUploadsTraitException',
+        'Cannot handle file upload without [Livewire\\WithFileUploads] trait on the [notifications] component class.',
+    );
+    expect((new NoiseFilter)($missingTrait))->toBeNull();
+
+    $temporaryUpload = makeEvent(
+        'Illuminate\\View\\ViewException',
+        'Cannot use object of type Livewire\\Features\\SupportFileUploads\\TemporaryUploadedFile as array (View: /vendor/filament/actions/resources/views/components/modals.blade.php)',
+    );
+    expect((new NoiseFilter)($temporaryUpload))->toBeNull();
+
+    $carbonSynth = makeEvent(
+        'TypeError',
+        'Carbon\\Carbon::__construct(): Argument #1 ($time) must be of type DateTimeInterface|Carbon\\WeekDay|Carbon\\Month|string|int|float|null, array given, called in /vendor/livewire/livewire/src/Mechanisms/HandleComponents/Synthesizers/CarbonSynth.php on line 44',
+    );
+    expect((new NoiseFilter)($carbonSynth))->toBeNull();
+});
+
+test('does not suppress a genuine carbon type error from own code', function (): void {
+    // Zonder de CarbonSynth-frame in de boodschap is het gewoon een bug.
+    TestConfig::set('sentry-filter.bot_patterns', ['CarbonSynth.php']);
+
+    $event = makeEvent(
+        'TypeError',
+        'Carbon\\Carbon::__construct(): Argument #1 ($time) must be of type DateTimeInterface|string|int|float|null, array given, called in /app/Actions/Ticket/GetTicketDates.php on line 71',
+    );
+
+    expect((new NoiseFilter)($event))->toBe($event);
+});
+
 test('suppresses events that match a stack pattern when both value and frame match', function (): void {
     TestConfig::set('sentry-filter.stack_patterns', [
         [
