@@ -36,6 +36,18 @@ return [
         // Filament/Livewire-bug: bots en stale tabs vragen een niet-bestaande page-component op.
         // Upstream gefixt in nieuwere Filament; tot dan is dit pure ruis.
         'Unable to find component: [page.component]',
+        // Upload-scan: een script POST een nepbestand naar een component die
+        // helemaal geen uploads accepteert, op zoek naar een ongeauthenticeerde
+        // bestandsupload. Een app die uploads wil hebben voegt de trait toe, dus
+        // deze exception in productie is altijd een probe en nooit eigen code.
+        'MissingFileUploadsTraitException',
+        // Zelfde scan, iets verder gekomen: het nepbestand haalt een Blade-view
+        // die er een array verwacht, waarna de render klapt.
+        'TemporaryUploadedFile as array',
+        // Livewire hydrateert een Carbon-property uit de request-payload. Een
+        // array daarin kan niet uit eigen code komen, alleen uit een aangepast
+        // verzoek. De bestandsnaam staat in de boodschap zelf.
+        'CarbonSynth.php',
     ],
 
     /*

@@ -7,6 +7,7 @@ A drop-in package that sets up [Sentry](https://sentry.io/) / [GlitchTip](https:
 Laravel apps using Livewire and Filament get bombarded with errors that aren't real bugs:
 
 - **Bot spam** — Bots hitting `/livewire/update` with invalid payloads, causing `CannotUpdateLockedPropertyException`, Filament notification TypeErrors, and `RootTagMissingFromViewException`
+- **Upload scans** — Scanners walking a wordlist of property and method names against `/livewire/update`, hunting for an unauthenticated file upload. A single run produced 2,695 events in one hour on one site. Livewire rejects every one of them, so all you get is noise.
 - **Transient infra errors** — `Connection refused`, `MySQL server has gone away`, `Redis server went away` during server updates and restarts
 - **Dev leaks** — `Vite manifest not found` and dev-only command errors accidentally sent from local environments
 
@@ -70,6 +71,9 @@ return [
     'bot_patterns' => [
         'CannotUpdateLockedPropertyException',
         'RootTagMissingFromViewException',
+        'MissingFileUploadsTraitException',
+        'TemporaryUploadedFile as array',
+        'CarbonSynth.php',
         // ...
     ],
 
