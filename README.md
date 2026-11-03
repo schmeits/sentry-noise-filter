@@ -149,6 +149,10 @@ SENTRY_FILTER_ENABLED=false
 - sentry/sentry-laravel 4.x
 - Works with both Sentry and GlitchTip (Sentry-compatible API)
 
+## Need help with Laravel?
+
+I'm Tally Schmeits, the maintainer of this package. I build and maintain Laravel applications for clients: new business applications, upgrades, performance work and taking over existing apps. More at [schmeits.com/laravel-specialist](https://schmeits.com/laravel-specialist).
+
 ## License
 
 MIT
